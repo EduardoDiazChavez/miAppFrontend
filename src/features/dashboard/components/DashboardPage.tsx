@@ -112,39 +112,52 @@ export function DashboardPage() {
             </section>
 
             <section className="mt-8 grid gap-6">
-              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                 <div className="mb-5">
                   <p className="text-sm font-medium text-[#002679]">Clientes</p>
                   <h3 className="text-xl font-semibold text-[#002679]">Tickets por cliente</h3>
                   <p className="mt-1 text-sm text-slate-500">Clientes con más tickets creados.</p>
                 </div>
 
-                <div className="space-y-4">
-                  {(summary?.clientStats ?? []).map((client) => (
-                    <div key={client.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2">
-                      <p className="truncate text-sm font-medium text-slate-800" title={client.name}>
-                        {client.name}
-                      </p>
-                      <p className="text-sm font-semibold tabular-nums text-[#002679]">
-                        {client.tickets} <span className="font-normal text-slate-500">tickets</span>
-                      </p>
-                      <div
-                        className="col-span-2 h-2 overflow-hidden rounded-full bg-[#E8EEF8]"
-                        role="meter"
-                        aria-label={`Tickets de ${client.name}`}
-                        aria-valuemin={0}
-                        aria-valuemax={maxClientTickets}
-                        aria-valuenow={client.tickets}
-                      >
+                <div
+                  tabIndex={0}
+                  role="region"
+                  aria-label="Resumen de tickets por cliente; desplázate horizontalmente para ver más"
+                  className="-mx-1 overflow-x-auto px-1 pb-3 focus-visible:rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#002679]"
+                >
+                  {summary && summary.clientStats.length === 0 ? (
+                    <p className="py-3 text-sm text-slate-500">Aún no hay tickets registrados por cliente.</p>
+                  ) : (
+                    <div role="list" className="flex snap-x snap-mandatory gap-3">
+                      {(summary?.clientStats ?? []).map((client) => (
                         <div
-                          className="h-full rounded-full bg-[#EB7700]"
-                          style={{ width: `${(client.tickets / maxClientTickets) * 100}%` }}
-                        />
-                      </div>
+                          key={client.name}
+                          role="listitem"
+                          className="w-40 shrink-0 snap-start rounded-xl border border-slate-200 bg-[#F7F9FC] p-3 sm:w-44"
+                        >
+                          <p className="truncate text-sm font-medium text-slate-700" title={client.name}>
+                            {client.name}
+                          </p>
+                          <p className="mt-3 text-2xl font-semibold leading-none tabular-nums text-[#002679]">
+                            {client.tickets}
+                          </p>
+                          <p className="mt-1 text-xs text-slate-500">tickets</p>
+                          <div
+                            className="mt-3 h-1.5 overflow-hidden rounded-full bg-[#E8EEF8]"
+                            role="meter"
+                            aria-label={`Tickets de ${client.name}`}
+                            aria-valuemin={0}
+                            aria-valuemax={maxClientTickets}
+                            aria-valuenow={client.tickets}
+                          >
+                            <div
+                              className="h-full rounded-full bg-[#EB7700]"
+                              style={{ width: `${(client.tickets / maxClientTickets) * 100}%` }}
+                            />
+                          </div>
+                        </div>
+                      ))}
                     </div>
-                  ))}
-                  {summary && summary.clientStats.length === 0 && (
-                    <p className="text-sm text-slate-500">Aún no hay tickets registrados por cliente.</p>
                   )}
                 </div>
               </div>
