@@ -57,8 +57,8 @@ export function DashboardPage() {
           const monthly = (Array.isArray(result.monthly) ? result.monthly : []).map(
             (month, index): MonthlySummary => {
               const fallbackDate = new Date(
-                currentDate.getFullYear(),
-                currentDate.getMonth() - 5 + index,
+                currentDate.getUTCFullYear(),
+                index,
                 1,
               );
               const key =
@@ -112,7 +112,7 @@ export function DashboardPage() {
 
   return (
     <main className="min-h-screen bg-[#F3F6FB] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-      <div className="mx-auto max-w-7xl">
+      <div className="mx-auto w-full min-w-0 max-w-7xl">
         <header className="flex flex-col gap-5 border-b border-slate-300/80 pb-6 sm:flex-row sm:items-center sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#002679]">Espacio de trabajo</p>
@@ -149,7 +149,7 @@ export function DashboardPage() {
                 {summaryError}
               </p>
             )}
-            <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+            <section className="grid min-w-0 gap-4 md:grid-cols-3">
               {dashboardStats.map((stat) => (
                 <StatCard
                   key={stat.label}
@@ -160,8 +160,8 @@ export function DashboardPage() {
               ))}
             </section>
 
-            <section className="mt-8 grid gap-6">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <section className="mt-6 grid min-w-0 gap-4 sm:mt-8 sm:gap-6">
+              <div className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                 <div className="mb-5">
                   <p className="text-sm font-medium text-[#002679]">Clientes</p>
                   <h3 className="text-xl font-semibold text-[#002679]">Tickets por cliente</h3>
@@ -172,12 +172,12 @@ export function DashboardPage() {
                   tabIndex={0}
                   role="region"
                   aria-label="Resumen de tickets por cliente; desplázate horizontalmente para ver más"
-                  className="-mx-1 overflow-x-auto px-1 pb-3 focus-visible:rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#002679]"
+                  className="-mx-1 w-full min-w-0 max-w-full overscroll-x-contain overflow-x-auto px-1 pb-3 focus-visible:rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#002679]"
                 >
                   {summary && summary.clientStats.length === 0 ? (
                     <p className="py-3 text-sm text-slate-500">Aún no hay tickets registrados por cliente.</p>
                   ) : (
-                    <div role="list" className="flex snap-x snap-mandatory gap-3">
+                    <div role="list" className="flex w-max min-w-full snap-x snap-mandatory gap-3">
                       {(summary?.clientStats ?? []).map((client) => (
                         <div
                           key={client.name}
@@ -211,15 +211,15 @@ export function DashboardPage() {
                 </div>
               </div>
 
-              <div className="grid gap-6 lg:grid-cols-2">
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+              <div className="grid min-w-0 gap-4 lg:grid-cols-2 lg:gap-6">
+                <div className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                   <div className="mb-5">
                     <p className="text-sm font-medium text-[#002679]">Evolución</p>
                     <h3 className="text-xl font-semibold text-[#002679]">Tickets creados por mes</h3>
-                    <p className="mt-1 text-sm text-slate-500">Últimos seis meses</p>
+                    <p className="mt-1 text-sm text-slate-500">Año en curso</p>
                   </div>
 
-                  <div className="flex h-52 items-end gap-2 sm:gap-3">
+                  <div className="flex h-52 w-full min-w-0 items-end gap-px sm:gap-3">
                     {(summary?.monthly ?? []).map((month) => (
                       <button
                         type="button"
@@ -228,15 +228,15 @@ export function DashboardPage() {
                         aria-label={`${month.month} ${month.key.slice(0, 4)}: ${month.tickets} tickets creados. Seleccionar para ver detalle por empresa`}
                         onClick={() => openMonthlyDetails(month, "tickets")}
                       >
-                        <span className="text-xs font-semibold tabular-nums text-slate-700">{month.tickets}</span>
-                        <div className="flex h-36 w-full items-end">
+                        <span className="w-full truncate px-0.5 text-[11px] font-semibold tabular-nums text-slate-700 sm:text-xs">{month.tickets}</span>
+                        <div className="flex h-36 w-full min-w-0 items-end">
                           <div
                             className="w-full rounded-t-lg bg-[#002679] transition-[height]"
                             style={{ height: month.tickets > 0 ? `${Math.max(4, (month.tickets / maxMonthlyTickets) * 100)}%` : "0%" }}
                             title={`${month.tickets} tickets`}
                           />
                         </div>
-                        <span className="truncate text-xs capitalize text-slate-500">{month.month}</span>
+                        <span className="w-full truncate text-[11px] capitalize text-slate-500 sm:text-xs" title={month.month}>{month.month.slice(0, 3)}</span>
                       </button>
                     ))}
                     {summary && summary.monthly.length === 0 && (
@@ -245,14 +245,14 @@ export function DashboardPage() {
                   </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="w-full min-w-0 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
                   <div className="mb-5">
                     <p className="text-sm font-medium text-[#002679]">Tiempo de atención</p>
                     <h3 className="text-xl font-semibold text-[#002679]">HH generadas por mes</h3>
-                    <p className="mt-1 text-sm text-slate-500">Horas calendario entre creación y cierre; no son horas laborables.</p>
+                    <p className="mt-1 text-sm text-slate-500">Año en curso · Horas calendario entre creación y cierre; no son horas laborables.</p>
                   </div>
 
-                  <div className="flex h-52 items-end gap-2 sm:gap-3">
+                  <div className="flex h-52 w-full min-w-0 items-end gap-px sm:gap-3">
                     {(summary?.monthly ?? []).map((month) => (
                       <button
                         type="button"
@@ -261,15 +261,15 @@ export function DashboardPage() {
                         aria-label={`${month.month} ${month.key.slice(0, 4)}: ${formatHours(month.hours)} HH transcurridas. Seleccionar para ver detalle por empresa`}
                         onClick={() => openMonthlyDetails(month, "hours")}
                       >
-                        <span className="text-xs font-semibold tabular-nums text-slate-700">{formatHours(month.hours)}</span>
-                        <div className="flex h-36 w-full items-end">
+                        <span className="w-full truncate px-0.5 text-[11px] font-semibold tabular-nums text-slate-700 sm:text-xs">{formatHours(month.hours)}</span>
+                        <div className="flex h-36 w-full min-w-0 items-end">
                           <div
                             className="w-full rounded-t-lg bg-[#EB7700] transition-[height]"
                             style={{ height: month.hours > 0 ? `${Math.max(4, (month.hours / maxMonthlyHours) * 100)}%` : "0%" }}
                             title={`${formatHours(month.hours)} HH`}
                           />
                         </div>
-                        <span className="truncate text-xs capitalize text-slate-500">{month.month}</span>
+                        <span className="w-full truncate text-[11px] capitalize text-slate-500 sm:text-xs" title={month.month}>{month.month.slice(0, 3)}</span>
                       </button>
                     ))}
                     {summary && summary.monthly.length === 0 && (
