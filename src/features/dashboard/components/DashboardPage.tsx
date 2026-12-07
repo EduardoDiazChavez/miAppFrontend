@@ -7,8 +7,20 @@ import { Tabs, TabsList, TabsTrigger } from "@/src/components/ui/tabs";
 import { ApiError, apiRequest } from "@/src/features/auth/lib/api-client";
 import { Plus } from "lucide-react";
 import { StatCard } from "./StatCard";
+import {
+  MonthlyDetailsDialog,
+  type MonthlyDetailsSelection,
+  type MonthlyMetric,
+} from "./MonthlyDetailsDialog";
 import { TicketTable } from "./TicketTable";
 import { SessionBar } from "@/src/features/auth/components/SessionBar";
+
+type MonthlySummary = {
+  key: string;
+  month: string;
+  tickets: number;
+  hours: number;
+};
 
 type DashboardSummary = {
   total: number;
@@ -16,21 +28,50 @@ type DashboardSummary = {
   closed: number;
   organizations: number;
   clientStats: Array<{ name: string; tickets: number }>;
-  monthly: Array<{ month: string; tickets: number; hours: number }>;
+  monthly: MonthlySummary[];
+};
+
+type DashboardSummaryResponse = Omit<DashboardSummary, "monthly"> & {
+  monthly?: Array<{
+    key?: string;
+    month: string;
+    tickets: number;
+    hours: number;
+  }>;
 };
 
 export function DashboardPage() {
   const [activeView, setActiveView] = useState<"tickets" | "metrics">("tickets");
   const [summary, setSummary] = useState<DashboardSummary | null>(null);
   const [summaryError, setSummaryError] = useState("");
+  const [monthlyDetailsSelection, setMonthlyDetailsSelection] =
+    useState<MonthlyDetailsSelection | null>(null);
 
   useEffect(() => {
     let active = true;
     const loadSummary = async () => {
       try {
-        const result = await apiRequest<DashboardSummary>("/tickets/summary");
+        const result = await apiRequest<DashboardSummaryResponse>("/tickets/summary");
         if (active) {
-          setSummary(result);
+          const currentDate = new Date();
+          const monthly = (Array.isArray(result.monthly) ? result.monthly : []).map(
+            (month, index): MonthlySummary => {
+              const fallbackDate = new Date(
+                currentDate.getFullYear(),
+                currentDate.getMonth() - 5 + index,
+                1,
+              );
+              const key =
+                typeof month.key === "string" && month.key.length > 0
+                  ? month.key
+                  : `${fallbackDate.getFullYear()}-${String(fallbackDate.getMonth() + 1).padStart(2, "0")}`;
+              return {
+                ...month,
+                key,
+              };
+            },
+          );
+          setSummary({ ...result, monthly });
           setSummaryError("");
         }
       } catch (error) {
@@ -60,6 +101,14 @@ export function DashboardPage() {
   const maxClientTickets = Math.max(1, ...(summary?.clientStats.map((client) => client.tickets) ?? [1]));
   const formatHours = (hours: number) =>
     new Intl.NumberFormat("es", { maximumFractionDigits: 1 }).format(hours);
+  const openMonthlyDetails = (month: MonthlySummary, metric: MonthlyMetric) => {
+    setMonthlyDetailsSelection({
+      period: month.key,
+      month: month.month,
+      metric,
+      totalValue: metric === "tickets" ? month.tickets : month.hours,
+    });
+  };
 
   return (
     <main className="min-h-screen bg-[#F3F6FB] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -172,11 +221,12 @@ export function DashboardPage() {
 
                   <div className="flex h-52 items-end gap-2 sm:gap-3">
                     {(summary?.monthly ?? []).map((month) => (
-                      <div
-                        key={month.month}
-                        className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
-                        role="img"
-                        aria-label={`${month.month}: ${month.tickets} tickets creados`}
+                      <button
+                        type="button"
+                        key={month.key}
+                        className="flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#002679]"
+                        aria-label={`${month.month} ${month.key.slice(0, 4)}: ${month.tickets} tickets creados. Seleccionar para ver detalle por empresa`}
+                        onClick={() => openMonthlyDetails(month, "tickets")}
                       >
                         <span className="text-xs font-semibold tabular-nums text-slate-700">{month.tickets}</span>
                         <div className="flex h-36 w-full items-end">
@@ -187,7 +237,7 @@ export function DashboardPage() {
                           />
                         </div>
                         <span className="truncate text-xs capitalize text-slate-500">{month.month}</span>
-                      </div>
+                      </button>
                     ))}
                     {summary && summary.monthly.length === 0 && (
                       <p className="w-full self-center text-center text-sm text-slate-500">Aún no hay datos mensuales.</p>
@@ -204,11 +254,12 @@ export function DashboardPage() {
 
                   <div className="flex h-52 items-end gap-2 sm:gap-3">
                     {(summary?.monthly ?? []).map((month) => (
-                      <div
-                        key={month.month}
-                        className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
-                        role="img"
-                        aria-label={`${month.month}: ${formatHours(month.hours)} HH transcurridas`}
+                      <button
+                        type="button"
+                        key={month.key}
+                        className="flex h-full min-w-0 flex-1 cursor-pointer flex-col items-center justify-end gap-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#002679]"
+                        aria-label={`${month.month} ${month.key.slice(0, 4)}: ${formatHours(month.hours)} HH transcurridas. Seleccionar para ver detalle por empresa`}
+                        onClick={() => openMonthlyDetails(month, "hours")}
                       >
                         <span className="text-xs font-semibold tabular-nums text-slate-700">{formatHours(month.hours)}</span>
                         <div className="flex h-36 w-full items-end">
@@ -219,7 +270,7 @@ export function DashboardPage() {
                           />
                         </div>
                         <span className="truncate text-xs capitalize text-slate-500">{month.month}</span>
-                      </div>
+                      </button>
                     ))}
                     {summary && summary.monthly.length === 0 && (
                       <p className="w-full self-center text-center text-sm text-slate-500">Aún no hay datos mensuales.</p>
@@ -228,6 +279,13 @@ export function DashboardPage() {
                 </div>
               </div>
             </section>
+            {monthlyDetailsSelection && (
+              <MonthlyDetailsDialog
+                key={`${monthlyDetailsSelection.metric}-${monthlyDetailsSelection.period}`}
+                selection={monthlyDetailsSelection}
+                onClose={() => setMonthlyDetailsSelection(null)}
+              />
+            )}
           </>
         )}
       </div>
