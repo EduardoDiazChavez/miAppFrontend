@@ -6,7 +6,6 @@ import { Button } from "@/src/components/ui/button";
 import { Tabs, TabsList, TabsTrigger } from "@/src/components/ui/tabs";
 import { ApiError, apiRequest } from "@/src/features/auth/lib/api-client";
 import { Plus } from "lucide-react";
-import { ActivityFeed } from "./ActivityFeed";
 import { StatCard } from "./StatCard";
 import { TicketTable } from "./TicketTable";
 import { SessionBar } from "@/src/features/auth/components/SessionBar";
@@ -17,7 +16,7 @@ type DashboardSummary = {
   closed: number;
   organizations: number;
   clientStats: Array<{ name: string; tickets: number }>;
-  monthly: Array<{ month: string; tickets: number }>;
+  monthly: Array<{ month: string; tickets: number; hours: number }>;
 };
 
 export function DashboardPage() {
@@ -53,11 +52,14 @@ export function DashboardPage() {
 
   const dashboardStats = [
     { label: "Tickets activos", value: String(summary?.active ?? "—"), change: "Abiertos o en seguimiento" },
-    { label: "Tickets registrados", value: String(summary?.total ?? "—"), change: "Total histórico" },
     { label: "Clientes activos", value: String(summary?.organizations ?? "—"), change: "Organizaciones" },
     { label: "Tickets cerrados", value: String(summary?.closed ?? "—"), change: "Con estado cerrado" },
   ];
   const maxMonthlyTickets = Math.max(1, ...(summary?.monthly.map((month) => month.tickets) ?? [1]));
+  const maxMonthlyHours = Math.max(1, ...(summary?.monthly.map((month) => month.hours) ?? [1]));
+  const maxClientTickets = Math.max(1, ...(summary?.clientStats.map((client) => client.tickets) ?? [1]));
+  const formatHours = (hours: number) =>
+    new Intl.NumberFormat("es", { maximumFractionDigits: 1 }).format(hours);
 
   return (
     <main className="min-h-screen bg-[#F3F6FB] px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
@@ -98,7 +100,7 @@ export function DashboardPage() {
                 {summaryError}
               </p>
             )}
-            <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
               {dashboardStats.map((stat) => (
                 <StatCard
                   key={stat.label}
@@ -109,84 +111,105 @@ export function DashboardPage() {
               ))}
             </section>
 
-            <section className="mt-8 grid gap-6 xl:grid-cols-[1.45fr_0.55fr]">
-              <div className="space-y-6">
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <div className="mb-5 flex items-center justify-between">
-                    <div>
-                      <p className="text-sm font-medium text-[#002679]">Clientes</p>
-                      <h3 className="text-xl font-semibold text-[#002679]">Tickets por cliente</h3>
+            <section className="mt-8 grid gap-6">
+              <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                <div className="mb-5">
+                  <p className="text-sm font-medium text-[#002679]">Clientes</p>
+                  <h3 className="text-xl font-semibold text-[#002679]">Tickets por cliente</h3>
+                  <p className="mt-1 text-sm text-slate-500">Clientes con más tickets creados.</p>
+                </div>
+
+                <div className="space-y-4">
+                  {(summary?.clientStats ?? []).map((client) => (
+                    <div key={client.name} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2">
+                      <p className="truncate text-sm font-medium text-slate-800" title={client.name}>
+                        {client.name}
+                      </p>
+                      <p className="text-sm font-semibold tabular-nums text-[#002679]">
+                        {client.tickets} <span className="font-normal text-slate-500">tickets</span>
+                      </p>
+                      <div
+                        className="col-span-2 h-2 overflow-hidden rounded-full bg-[#E8EEF8]"
+                        role="meter"
+                        aria-label={`Tickets de ${client.name}`}
+                        aria-valuemin={0}
+                        aria-valuemax={maxClientTickets}
+                        aria-valuenow={client.tickets}
+                      >
+                        <div
+                          className="h-full rounded-full bg-[#EB7700]"
+                          style={{ width: `${(client.tickets / maxClientTickets) * 100}%` }}
+                        />
+                      </div>
                     </div>
+                  ))}
+                  {summary && summary.clientStats.length === 0 && (
+                    <p className="text-sm text-slate-500">Aún no hay tickets registrados por cliente.</p>
+                  )}
+                </div>
+              </div>
+
+              <div className="grid gap-6 lg:grid-cols-2">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+                  <div className="mb-5">
+                    <p className="text-sm font-medium text-[#002679]">Evolución</p>
+                    <h3 className="text-xl font-semibold text-[#002679]">Tickets creados por mes</h3>
+                    <p className="mt-1 text-sm text-slate-500">Últimos seis meses</p>
                   </div>
 
-                  <div className="space-y-4">
-                    {(summary?.clientStats ?? []).map((cliente) => (
-                      <div key={cliente.name} className="rounded-xl border border-slate-200 bg-[#F7F9FC] p-3">
-                        <div className="flex items-center justify-between gap-3">
-                          <div>
-                            <p className="font-medium text-slate-800">{cliente.name}</p>
-                            <p className="text-xs text-slate-500">{cliente.tickets} tickets</p>
-                          </div>
-                          <div className="text-right">
-                            <p className="font-semibold text-[#002679]">{cliente.tickets}</p>
-                            <p className="text-xs text-slate-500">en total</p>
-                          </div>
+                  <div className="flex h-52 items-end gap-2 sm:gap-3">
+                    {(summary?.monthly ?? []).map((month) => (
+                      <div
+                        key={month.month}
+                        className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
+                        role="img"
+                        aria-label={`${month.month}: ${month.tickets} tickets creados`}
+                      >
+                        <span className="text-xs font-semibold tabular-nums text-slate-700">{month.tickets}</span>
+                        <div className="flex h-36 w-full items-end">
+                          <div
+                            className="w-full rounded-t-lg bg-[#002679] transition-[height]"
+                            style={{ height: month.tickets > 0 ? `${Math.max(4, (month.tickets / maxMonthlyTickets) * 100)}%` : "0%" }}
+                            title={`${month.tickets} tickets`}
+                          />
                         </div>
+                        <span className="truncate text-xs capitalize text-slate-500">{month.month}</span>
                       </div>
                     ))}
-                    {summary && summary.clientStats.length === 0 && (
-                      <p className="text-sm text-slate-500">Aún no hay tickets registrados por cliente.</p>
+                    {summary && summary.monthly.length === 0 && (
+                      <p className="w-full self-center text-center text-sm text-slate-500">Aún no hay datos mensuales.</p>
                     )}
                   </div>
                 </div>
 
                 <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
                   <div className="mb-5">
-                    <p className="text-sm font-medium text-[#002679]">Evolución</p>
-                    <h3 className="text-xl font-semibold text-[#002679]">Tickets creados por mes</h3>
+                    <p className="text-sm font-medium text-[#002679]">Tiempo de atención</p>
+                    <h3 className="text-xl font-semibold text-[#002679]">HH generadas por mes</h3>
+                    <p className="mt-1 text-sm text-slate-500">Horas calendario entre creación y cierre; no son horas laborables.</p>
                   </div>
 
-                  <div className="flex h-40 items-end gap-3">
+                  <div className="flex h-52 items-end gap-2 sm:gap-3">
                     {(summary?.monthly ?? []).map((month) => (
-                      <div key={month.month} className="flex flex-1 flex-col items-center gap-2">
-                        <div
-                          className="w-full rounded-t-xl bg-[#002679]"
-                          style={{ height: `${Math.max(4, (month.tickets / maxMonthlyTickets) * 100)}%` }}
-                          title={`${month.tickets} tickets`}
-                        />
-                        <span className="text-xs text-slate-500">{month.month}</span>
+                      <div
+                        key={month.month}
+                        className="flex h-full min-w-0 flex-1 flex-col items-center justify-end gap-2"
+                        role="img"
+                        aria-label={`${month.month}: ${formatHours(month.hours)} HH transcurridas`}
+                      >
+                        <span className="text-xs font-semibold tabular-nums text-slate-700">{formatHours(month.hours)}</span>
+                        <div className="flex h-36 w-full items-end">
+                          <div
+                            className="w-full rounded-t-lg bg-[#EB7700] transition-[height]"
+                            style={{ height: month.hours > 0 ? `${Math.max(4, (month.hours / maxMonthlyHours) * 100)}%` : "0%" }}
+                            title={`${formatHours(month.hours)} HH`}
+                          />
+                        </div>
+                        <span className="truncate text-xs capitalize text-slate-500">{month.month}</span>
                       </div>
                     ))}
-                  </div>
-                </div>
-              </div>
-
-              <div className="space-y-6">
-                <ActivityFeed />
-
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                  <div className="mb-5">
-                    <p className="text-sm font-medium text-[#002679]">Usuarios</p>
-                    <h3 className="text-xl font-semibold text-[#002679]">Clientes con actividad</h3>
-                  </div>
-
-                  <div className="space-y-3">
-                    {(summary?.clientStats ?? []).map((client) => (
-                      <div key={client.name} className="flex items-center justify-between rounded-xl border border-slate-200 bg-[#F7F9FC] p-3">
-                        <div>
-                          <p className="font-medium text-slate-800">{client.name}</p>
-                          <p className="text-xs text-slate-500">Cliente</p>
-                        </div>
-                        <div className="text-right">
-                          <span className="inline-flex rounded-full bg-[#E8EEF8] px-2 py-1 text-[11px] font-medium text-[#002679]">
-                            Activo
-                          </span>
-                          <p className="mt-2 text-xs text-slate-500">{client.tickets} tickets</p>
-                        </div>
-                      </div>
-                    ))}
-                    {summary && summary.clientStats.length === 0 && (
-                      <p className="text-sm text-slate-500">No hay clientes con actividad registrada.</p>
+                    {summary && summary.monthly.length === 0 && (
+                      <p className="w-full self-center text-center text-sm text-slate-500">Aún no hay datos mensuales.</p>
                     )}
                   </div>
                 </div>
