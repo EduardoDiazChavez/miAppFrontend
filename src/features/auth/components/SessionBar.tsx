@@ -7,7 +7,8 @@ import { ChevronDown, LogOut, UserPlus } from "lucide-react";
 import { BrandLogo } from "@/src/components/BrandLogo";
 import { apiRequest, notifySessionChanged } from "../lib/api-client";
 import { useSession } from "../hooks/useSession";
-import { adminUserRoles } from "../types";
+import { adminUserRoles, internalUserRoles } from "../types";
+import { NotificationCenter } from "./NotificationCenter";
 
 export function SessionBar() {
   const router = useRouter();
@@ -66,27 +67,32 @@ export function SessionBar() {
   return (
     <div ref={containerRef} className="group relative flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-end sm:gap-4">
       <BrandLogo />
-      <button
-        ref={triggerRef}
-        type="button"
-        aria-label={`Menú de usuario: ${session.name}`}
-        aria-expanded={isOpen}
-        aria-controls="session-user-menu"
-        onClick={() => setIsOpen((open) => !open)}
-        className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-slate-300 bg-white py-2 pl-2 pr-3 text-left shadow-sm transition hover:border-[#002679]/30 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002679] focus-visible:ring-offset-2 sm:flex-none"
-      >
-        <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#002679] text-sm font-semibold text-white">
-          {initials}
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-sm font-semibold text-[#002679]">{session.name}</span>
-          <span className="block truncate text-xs text-slate-500">{session.role}</span>
-        </span>
-        <ChevronDown
-          aria-hidden="true"
-          className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
-        />
-      </button>
+      <div className="flex min-w-0 items-center gap-2 sm:gap-3">
+        {(session.role === "Cliente" || internalUserRoles.includes(session.role)) && (
+          <NotificationCenter onOpen={() => setIsOpen(false)} />
+        )}
+        <button
+          ref={triggerRef}
+          type="button"
+          aria-label={`Menú de usuario: ${session.name}`}
+          aria-expanded={isOpen}
+          aria-controls="session-user-menu"
+          onClick={() => setIsOpen((open) => !open)}
+          className="flex min-w-0 flex-1 items-center gap-3 rounded-xl border border-slate-300 bg-white py-2 pl-2 pr-3 text-left shadow-sm transition hover:border-[#002679]/30 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002679] focus-visible:ring-offset-2 sm:flex-none"
+        >
+          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[#002679] text-sm font-semibold text-white">
+            {initials}
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-semibold text-[#002679]">{session.name}</span>
+            <span className="block truncate text-xs text-slate-500">{session.role}</span>
+          </span>
+          <ChevronDown
+            aria-hidden="true"
+            className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${isOpen ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
 
       {isOpen && <div
         id="session-user-menu"
