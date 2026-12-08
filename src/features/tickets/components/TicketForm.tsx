@@ -49,7 +49,7 @@ function getTicketCode(userName: string, organizationCode: string, date: Date, s
   const day = String(date.getUTCDate()).padStart(2, "0");
   const month = String(date.getUTCMonth() + 1).padStart(2, "0");
   const year = date.getUTCFullYear();
-  return `TK${getInitials(userName)}-${day}${month}${year}-${organizationCode}-${String(sequence).padStart(3, "0")}`;
+  return `TK${getInitials(userName)}-${day}${month}${year}-${String(sequence).padStart(3, "0")}-${organizationCode}`;
 }
 
 export function TicketForm() {

@@ -151,13 +151,6 @@ export function TicketDetailPage() {
               <p className="mt-2 text-lg font-semibold text-slate-800">{ticket.proceso}</p>
             </div>
 
-            {!isClient && (
-              <div className="rounded-xl border border-slate-200 bg-[#F7F9FC] p-4">
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-slate-500">Responsable</p>
-                <p className="mt-2 text-lg font-semibold text-slate-800">{ticket.responsable}</p>
-              </div>
-            )}
-
             <div className="rounded-xl border border-slate-200 bg-[#F7F9FC] p-4">
               <p className="text-xs font-medium uppercase tracking-[0.2em] text-slate-500">Hora de apertura</p>
               <p className="mt-2 text-lg font-semibold text-slate-800">{ticket.horaApertura}</p>

@@ -149,7 +149,7 @@ export function DashboardPage() {
                 {summaryError}
               </p>
             )}
-            <section className="grid min-w-0 gap-4 md:grid-cols-3">
+            <section className="grid min-w-0 grid-cols-3 gap-2 sm:gap-3 md:gap-4">
               {dashboardStats.map((stat) => (
                 <StatCard
                   key={stat.label}

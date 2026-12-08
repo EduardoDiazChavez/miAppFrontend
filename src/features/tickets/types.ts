@@ -15,7 +15,6 @@ export type TicketRecord = {
   abierto: string;
   cierre: string;
   estado: TicketStatus;
-  responsable: string;
   descripcion: string;
   horaApertura: string;
   horaCierre?: string;

@@ -192,7 +192,7 @@ export function NotificationCenter({ onOpen }: { onOpen?: () => void }) {
         <section
           id="internal-notifications-panel"
           aria-label="Notificaciones internas"
-          className="absolute right-0 z-30 mt-2 max-h-[min(70vh,34rem)] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/15"
+          className="absolute left-1/2 right-auto z-30 mt-2 max-h-[min(70vh,34rem)] w-96 max-w-[calc(100vw-2rem)] -translate-x-1/2 overflow-y-auto rounded-xl border border-slate-200 bg-white shadow-xl shadow-slate-900/15 sm:left-auto sm:right-0 sm:translate-x-0"
         >
           <div className="sticky top-0 z-10 flex items-center justify-between border-b border-slate-100 bg-white px-4 py-3">
             <div>

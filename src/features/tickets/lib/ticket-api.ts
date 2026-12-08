@@ -9,7 +9,6 @@ export type ApiTicket = {
   description: string;
   status: "OPEN" | "IN_PROGRESS" | "WAITING" | "CLOSED";
   createdBy?: { name?: string } | string;
-  assignedTo?: { name?: string } | string;
   createdAt: string;
   updatedAt: string;
   closedAt?: string | null;
@@ -59,10 +58,6 @@ export function toTicketRecord(ticket: ApiTicket): TicketRecord {
     abierto: openedAt,
     cierre: ticket.closedAt ? formatTime(ticket.closedAt) : "—",
     estado: statusLabels[ticket.status],
-    responsable:
-      ticket.assignedTo && typeof ticket.assignedTo === "object"
-        ? ticket.assignedTo.name ?? "Sin asignar"
-        : "Sin asignar",
     descripcion: ticket.description,
     horaApertura: openedAt,
     ...(ticket.closedAt ? { horaCierre: formatTime(ticket.closedAt) } : {}),

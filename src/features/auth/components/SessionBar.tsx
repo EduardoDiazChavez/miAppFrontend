@@ -96,7 +96,7 @@ export function SessionBar() {
 
       {isOpen && <div
         id="session-user-menu"
-        className="absolute right-0 z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg shadow-slate-900/10"
+        className="absolute right-0 top-full z-20 mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-xl border border-slate-200 bg-white p-2 shadow-lg shadow-slate-900/10"
       >
         <div className="border-b border-slate-100 px-3 py-3">
           <p className="truncate text-sm font-semibold text-[#002679]">{session.name}</p>
