@@ -1,12 +1,12 @@
 "use client";
 
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError } from "@/src/features/auth/lib/api-client";
 import { getTicketFilterUsers, listTickets } from "@/src/features/tickets/lib/ticket-api";
 import type { TicketRecord, TicketStatus } from "@/src/features/tickets/types";
 import { useSession } from "@/src/features/auth/hooks/useSession";
-import { adminUserRoles } from "@/src/features/auth/types";
+import { adminUserRoles, internalUserRoles } from "@/src/features/auth/types";
 import { StatusBadge } from "./StatusBadge";
 import { TicketFilterMenu } from "./TicketFilterMenu";
 
@@ -19,8 +19,10 @@ const statusApiValues: Partial<Record<TicketStatus, string>> = {
 const PAGE_SIZE = 6;
 
 export function TicketTable() {
+  const router = useRouter();
   const { session } = useSession();
   const canFilterAllUsers = session !== null && adminUserRoles.includes(session.role);
+  const canViewDate = session !== null && internalUserRoles.includes(session.role);
   const [statusFilter, setStatusFilter] = useState<"Todos" | TicketStatus>("Todos");
   const [userFilter, setUserFilter] = useState("");
   const [dateFrom, setDateFrom] = useState("");
@@ -117,7 +119,7 @@ export function TicketTable() {
     setDateTo("");
     setPage(1);
   };
-  const columnCount = canFilterAllUsers ? 8 : 6;
+  const columnCount = canFilterAllUsers ? 8 : canViewDate ? 7 : 6;
 
   return (
     <section className="rounded-2xl border border-slate-300/80 bg-white p-4 shadow-md shadow-slate-900/[0.04] sm:p-6">
@@ -149,12 +151,12 @@ export function TicketTable() {
       </div>
 
       <div className="overflow-x-auto">
-        <table className="min-w-full text-left">
+        <table className="w-full table-fixed text-left">
           <thead>
             <tr className="border-b border-slate-200 bg-[#F3F6FA] text-xs uppercase tracking-wide text-slate-600">
               <th scope="col" className="px-3 py-3 font-semibold first:rounded-l-lg">Ticket</th>
               {canFilterAllUsers && <th scope="col" className="px-3 py-3 font-semibold">Usuario</th>}
-              {canFilterAllUsers && <th scope="col" className="px-3 py-3 font-semibold">Fecha</th>}
+              {canViewDate && <th scope="col" className="px-3 py-3 font-semibold">Fecha</th>}
               <th scope="col" className="px-3 py-3 font-semibold">Cliente</th>
               <th scope="col" className="px-3 py-3 font-semibold">Proceso</th>
               <th scope="col" className="px-3 py-3 font-semibold">Abierto</th>
@@ -177,24 +179,33 @@ export function TicketTable() {
             ) : tickets.length === 0 ? (
               <tr><td colSpan={columnCount} className="py-10 text-center text-sm text-slate-500">No hay tickets para este filtro.</td></tr>
             ) : tickets.map((ticket) => (
-              <tr key={ticket.id} className="border-b border-slate-200/80 align-top text-sm text-slate-700 transition-colors hover:bg-[#F3F6FB]">
+              <tr
+                key={ticket.id}
+                role="link"
+                tabIndex={0}
+                aria-label={`Ver detalle del ticket ${ticket.id}`}
+                onClick={() => router.push(`/tickets/detail?id=${encodeURIComponent(ticket.id)}`)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    router.push(`/tickets/detail?id=${encodeURIComponent(ticket.id)}`);
+                  }
+                }}
+                className="cursor-pointer border-b border-slate-200/80 align-top text-sm text-slate-700 transition-colors hover:bg-[#F3F6FB] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#002679]"
+              >
                 <td className="px-3 py-4 font-semibold text-[#002679]">{ticket.id}</td>
                 {canFilterAllUsers && <td className="px-3 py-4 font-medium text-slate-800">{ticket.creador ?? "—"}</td>}
-                {canFilterAllUsers && <td className="whitespace-nowrap px-3 py-4">{ticket.fechaCreacion ?? "—"}</td>}
-                <td className="px-3 py-4 font-medium text-slate-800">{ticket.cliente}</td>
-                <td className="min-w-52 px-3 py-4 text-slate-600">{ticket.proceso}</td>
+                {canViewDate && <td className="whitespace-nowrap px-3 py-4">{ticket.fechaCreacion ?? "—"}</td>}
+                <td className="overflow-hidden px-3 py-4 font-medium text-slate-800">
+                  <div className="truncate" title={ticket.cliente}>{ticket.cliente}</div>
+                </td>
+                <td className="overflow-hidden px-3 py-4 text-slate-600">
+                  <div className="truncate" title={ticket.proceso}>{ticket.proceso}</div>
+                </td>
                 <td className="whitespace-nowrap px-3 py-4">{ticket.abierto}</td>
                 <td className="whitespace-nowrap px-3 py-4">{ticket.cierre}</td>
                 <td className="whitespace-nowrap px-3 py-4">
-                  <div className="flex items-center gap-2">
-                    <StatusBadge status={ticket.estado} />
-                    <Link
-                      href={`/tickets/detail?id=${encodeURIComponent(ticket.id)}`}
-                      className="text-xs font-medium text-[#002679] underline-offset-4 transition hover:underline"
-                    >
-                      Ver detalle
-                    </Link>
-                  </div>
+                  <StatusBadge status={ticket.estado} />
                 </td>
               </tr>
             ))}

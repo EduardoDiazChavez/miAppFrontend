@@ -50,9 +50,9 @@ export function toTicketRecord(ticket: ApiTicket): TicketRecord {
         ? ticket.createdBy.name ?? "—"
         : "—",
     proceso: ticket.title,
-    fechaCreacion: new Date(ticket.createdAt).toLocaleDateString("es", {
+    fechaCreacion: new Date(ticket.createdAt).toLocaleDateString("es-ES", {
       day: "2-digit",
-      month: "short",
+      month: "2-digit",
       year: "numeric",
     }),
     abierto: openedAt,
