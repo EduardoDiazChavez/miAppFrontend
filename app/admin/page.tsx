@@ -117,13 +117,22 @@ function AdminPageContent() {
               {archivedCount} archivados
             </span>
           </div>
-          <Link
-            href="/admin/usuarios"
-            className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#002679] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#001d5c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002679] focus-visible:ring-offset-2"
-          >
-            <UserPlus aria-hidden="true" className="h-4 w-4" />
-            Crear cliente
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              href="/admin/asesores"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-[#002679] bg-white px-5 py-2.5 text-sm font-semibold text-[#002679] shadow-sm transition hover:bg-[#E8EEF8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002679] focus-visible:ring-offset-2"
+            >
+              <UserPlus aria-hidden="true" className="h-4 w-4" />
+              Gestionar asesores
+            </Link>
+            <Link
+              href="/admin/usuarios"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#002679] px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-[#001d5c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#002679] focus-visible:ring-offset-2"
+            >
+              <UserPlus aria-hidden="true" className="h-4 w-4" />
+              Crear cliente
+            </Link>
+          </div>
         </div>
 
         {(error || notice) && (
