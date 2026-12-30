@@ -4,9 +4,6 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "api:dev": "npm --prefix backend run dev",
-    "api:build": "npm --prefix backend run build",
-    "api:test": "npm --prefix backend run test",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"
