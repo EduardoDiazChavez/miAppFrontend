@@ -249,7 +249,11 @@ export function TicketForm() {
                 ))}
               </select>
               {!loadingOrganizations && organizations.length === 0 && !error && (
-                <p className="text-xs text-amber-700">Primero crea una organización desde administración.</p>
+                <p className="text-xs text-amber-700">
+                  {session?.role === "Asesor"
+                    ? "No tienes clientes asociados a tu usuario."
+                    : "Primero crea una organización desde administración."}
+                </p>
               )}
             </div>
 
